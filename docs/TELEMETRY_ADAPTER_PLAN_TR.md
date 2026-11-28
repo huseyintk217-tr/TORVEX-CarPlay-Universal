@@ -12,7 +12,7 @@
 ## Araştırma sonucu
 ETS2LA telemetry projesi ETS2/ATS için SCS SDK verisini memory-mapped shared memory üzerinden yayımlayan açık kaynak bir DLL sunuyor. Proje Windows derlemesi için CMake 3.15+ ve MSVC (Visual Studio 2019+) gerektiriyor. README, DLL'nin oyunun bin/win_x64/plugins klasörüne konacağını ve Python istemcisinin pip install ./python ile kurulacağını belirtiyor.
 
-ETS2LA'nın güncel release sayfası ETS2 1.62 için ETS2LA C# v2026.11.5258 sürümünün 1.62 desteğini duyuruyor. Bununla birlikte bu, tek başına her ETS2LA telemetry DLL sürümünün TORVEX protokolüyle uyumlu olduğunu kanıtlamaz. DLL sürümü, plugin ABI ve shared-memory şeması ayrıca sabitlenip test edilmelidir.
+ETS2LA'nın 26 Kasım 2026 tarihli v2026.11.5309 duyurusu, ETS2 1.62 için ETS2LA C# sürümü olarak 2026.11.5257 veya üstünü öneriyor. Bu bilgi, ayrı ets2la_telemetry DLL v1.0.2'nin ETS2 1.62.3.3s üzerinde TORVEX ile çalıştığını tek başına kanıtlamaz. DLL sürümü, plugin ABI ve shared-memory şeması ayrıca sabitlenip gerçek oyunda test edilmelidir.
 
 Kaynaklar:
 - https://github.com/ETS2LA/telemetry
@@ -30,3 +30,13 @@ Kaynaklar:
 
 ## Önemli sınır
 SCS telemetry DLL'inin mevcut TORVEX HTTP endpoint'ine doğrudan JSON gönderdiği varsayılmamalı. Arada TORVEX adapter yazılımı gereklidir. Bu doküman sadece entegrasyon planıdır; çalışan entegrasyonun kanıtı değildir.
+
+
+## TORVEX tarafında eklenen köprü
+- Ayrı Python sidecar: src/telemetry-agent/agent.py
+- Bağımlılık: ETS2LA telemetry Python client v1.0.2
+- Sidecar, paylaşımlı bellekten hız (m/s -> km/h), RPM, gösterilen vites, yakıt yüzdesi/litre, motor ve cruise-control durumunu okur.
+- Sidecar, sadece 127.0.0.1:17650 adresine, kurulum başına üretilen Bearer token ile veri gönderir.
+- TORVEX arayüzüne "Telemetri eklentisini kur" düğmesi eklendi. Düğme oyunun kapalı olmasını ister, resmi upstream DLL dosyasını indirir, SHA-256 değerini doğrular ve plugins klasörüne kopyalar.
+- Windows Actions iş akışı Python sidecar'ı PyInstaller ile derleyip installer içine ekleyecek. Üçüncü taraf DLL, installer içine gömülmez; kullanıcı düğmeye bastığında upstream kaynaktan alınır.
+- Henüz gerçek oyun verisi ve 1.62.3.3s üzerinde çalıştığı doğrulanmış değildir. Bu aşama entegrasyon adayıdır, tamamlanmış/test edilmiş entegrasyon değildir.
