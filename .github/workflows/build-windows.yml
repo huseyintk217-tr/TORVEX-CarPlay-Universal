@@ -1,8 +1,10 @@
-
 name: Build TORVEX Windows Installer
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -10,7 +12,7 @@ permissions:
 jobs:
   build-windows:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
       - name: Checkout source
@@ -21,10 +23,28 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install dependencies
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Node dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Run tests
+      - name: Fetch pinned ETS2LA telemetry client
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch v1.0.2 https://github.com/ETS2LA/telemetry.git vendor/ets2la-telemetry
+          python -m pip install --upgrade pip
+          python -m pip install ./vendor/ets2la-telemetry/python pyinstaller
+
+      - name: Test telemetry agent
+        run: python -m unittest discover -s src/telemetry-agent -p "test_*.py"
+
+      - name: Package telemetry agent
+        run: python -m PyInstaller --onefile --noconsole --name torvex-telemetry-agent --distpath build/telemetry-agent --workpath build/pyinstaller --specpath build/pyinstaller src/telemetry-agent/agent.py
+
+      - name: Run Node tests
         run: npm test
 
       - name: Build Windows installer
