@@ -1,6 +1,6 @@
 {
   "name": "torvex-carplay-universal",
-  "version": "1.9.1",
+  "version": "1.10.0",
   "description": "TORVEX CarPlay Universal Windows desktop launcher",
   "main": "src/main.cjs",
   "scripts": {
@@ -30,6 +30,12 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true
-    }
+    },
+    "extraResources": [
+      {
+        "from": "build/telemetry-agent/torvex-telemetry-agent.exe",
+        "to": "telemetry/torvex-telemetry-agent.exe"
+      }
+    ]
   }
 }
