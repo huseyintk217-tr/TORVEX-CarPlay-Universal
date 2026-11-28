@@ -28,7 +28,10 @@ function normalizeTelemetry(input) {
       fuelPercent: finiteOrNull(truck.fuelPercent, 0, 100),
       fuelLiters: finiteOrNull(truck.fuelLiters, 0, 10000),
       engineOn: typeof truck.engineOn === 'boolean' ? truck.engineOn : null,
-      cruiseControlOn: typeof truck.cruiseControlOn === 'boolean' ? truck.cruiseControlOn : null
+      cruiseControlOn: typeof truck.cruiseControlOn === 'boolean' ? truck.cruiseControlOn : null,
+      brandId: typeof truck.brandId === 'string' ? truck.brandId.slice(0, 64) : null,
+      truckId: typeof truck.truckId === 'string' ? truck.truckId.slice(0, 128) : null,
+      truckName: typeof truck.truckName === 'string' ? truck.truckName.slice(0, 64) : null
     },
     navigation: {
       speedLimitKmh: finiteOrNull(navigation.speedLimitKmh, 0, 300),
