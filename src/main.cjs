@@ -64,7 +64,7 @@ async function isGameRunning() {
       execFile('tasklist', ['/FI', 'IMAGENAME eq eurotrucks2.exe', '/FO', 'CSV', '/NH'], { windowsHide: true }, (err, stdout) => err ? reject(err) : resolve({ stdout }));
     });
     return /eurotrucks2\.exe/i.test(stdout);
-  } catch { return false; }
+  } catch { return true; }
 }
 
 function startTelemetryAgent(token) {
