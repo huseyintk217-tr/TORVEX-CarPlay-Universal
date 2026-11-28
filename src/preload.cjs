@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('torvex', {
   launchGame: () => ipcRenderer.invoke('torvex:launch-game'),
   diagnostics: () => ipcRenderer.invoke('torvex:diagnostics'),
   getTelemetry: () => ipcRenderer.invoke('torvex:get-telemetry'),
+  installTelemetryPlugin: () => ipcRenderer.invoke('torvex:install-telemetry-plugin'),
   getSpeedLock: () => ipcRenderer.invoke('torvex:get-speed-lock'),
   onSpeedLock: callback => ipcRenderer.on('torvex:speed-lock', (_event, state) => callback(state)),
   onTelemetry: callback => ipcRenderer.on('torvex:telemetry', (_event, data) => callback(data)),
