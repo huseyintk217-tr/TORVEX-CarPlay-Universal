@@ -24,7 +24,7 @@ function normalizeTelemetry(input) {
     truck: {
       speedKmh: finiteOrNull(truck.speedKmh, 0, 300),
       rpm: finiteOrNull(truck.rpm, 0, 20000),
-      gear: finiteOrNull(truck.gear, -1, 30),
+      gear: finiteOrNull(truck.gear, -30, 30),
       fuelPercent: finiteOrNull(truck.fuelPercent, 0, 100),
       fuelLiters: finiteOrNull(truck.fuelLiters, 0, 10000),
       engineOn: typeof truck.engineOn === 'boolean' ? truck.engineOn : null,
