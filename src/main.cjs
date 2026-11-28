@@ -13,8 +13,26 @@ let telemetryAgent;
 const speedLock = createSpeedLock({ engageAt: 50, releaseBelow: 45 });
 const configPath = () => path.join(app.getPath('userData'), 'settings.json');
 function readConfig() {
-  try { return JSON.parse(fs.readFileSync(configPath(), 'utf8')); }
-  catch { return { gamePath: '', theme: 'cyan', wallpaper: 'midnight', startFullscreen: false, telemetryToken: crypto.randomBytes(32).toString('hex') }; }
+  const defaults = { gamePath: '', theme: 'cyan', wallpaper: 'midnight', startFullscreen: false };
+  let saved = {};
+  let shouldPersist = false;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(configPath(), 'utf8'));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid settings');
+    saved = parsed;
+  } catch {
+    shouldPersist = true;
+  }
+  const config = { ...defaults, ...saved };
+  if (typeof config.telemetryToken !== 'string' || config.telemetryToken.length < 32) {
+    config.telemetryToken = crypto.randomBytes(32).toString('hex');
+    shouldPersist = true;
+  }
+  if (shouldPersist) {
+    fs.mkdirSync(path.dirname(configPath()), { recursive: true });
+    fs.writeFileSync(configPath(), JSON.stringify(config, null, 2));
+  }
+  return config;
 }
 function writeConfig(data) {
   const current = readConfig();
