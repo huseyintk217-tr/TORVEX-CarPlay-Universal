@@ -73,7 +73,7 @@ function renderTelemetry(state) {
   const put = (id, value) => { const el = $(id); if (el) el.textContent = value; };
   put('#telemetrySpeed', t?.truck?.speedKmh == null ? '--' : Math.round(t.truck.speedKmh));
   put('#telemetryRpm', t?.truck?.rpm == null ? '--' : Math.round(t.truck.rpm));
-  put('#telemetryGear', t?.truck?.gear == null ? '--' : (t.truck.gear === 0 ? 'N' : t.truck.gear));
+  put('#telemetryGear', t?.truck?.gear == null ? '--' : (t.truck.gear < 0 ? 'R' : (t.truck.gear === 0 ? 'N' : t.truck.gear)));
   put('#telemetryFuel', t?.truck?.fuelPercent == null ? '--' : Math.round(t.truck.fuelPercent));
   put('#telemetryTruck', t?.truck?.truckName || t?.truck?.brandId || 'Scania bağlantısı bekleniyor');
   put('#telemetryHint', connected
