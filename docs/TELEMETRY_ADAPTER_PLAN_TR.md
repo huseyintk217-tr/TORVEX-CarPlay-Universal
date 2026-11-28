@@ -1,7 +1,7 @@
 # TORVEX — ETS2 1.62 Telemetri Entegrasyon Planı
 
 ## Referans donanım / oyun
-- Oyun sürümü: ETS2 1.62.3.3s (kullanıcının oyun ekranından)
+- Oyun sürümü: Kullanıcının gönderdiği kokpit görüntüsü sürüm numarasını göstermiyor; tam ETS2 patch sürümü ayrıca teyit edilmeli.
 - İlk kabin: kullanıcının paylaştığı Scania S kokpit görüntüsü
 - Mevcut desktop uygulaması: TORVEX 1.9.1
 - Mevcut yerel HTTP alıcısı: 127.0.0.1:17650
