@@ -49,7 +49,8 @@ async function refreshDiagnostics(){
     <div><span>Launcher</span><b class="good">v${d.appVersion}</b></div>
     <div><span>ETS2 dosyası</span><b class="${d.gameFound?'good':'pending'}">${d.gameFound?'BULUNDU':'BULUNAMADI'}</b></div>
     <div><span>ETS2 işlemi</span><b class="${d.gameRunning?'good':'pending'}">${d.gameRunning?'ÇALIŞIYOR':'KAPALI'}</b></div>
-    <div><span>Telemetri köprüsü</span><b class="pending">BAĞLI DEĞİL</b></div>
+    <div><span>Telemetri eklentisi</span><b class="${d.telemetryPluginInstalled?'good':'pending'}">${d.telemetryPluginInstalled?'KURULU':'KURULU DEĞİL'}</b></div>
+    <div><span>Telemetri veri akışı</span><b class="${d.telemetry?.connected?'good':'pending'}">${d.telemetry?.connected?'CANLI':'BEKLENİYOR'}</b></div>
     <div><span>TruckersMP uyumluluğu</span><b class="pending">DOĞRULANMADI</b></div>`;
 }
 $('#refreshDiagnostics')?.addEventListener('click', async()=>{await refreshDiagnostics();toast('Sistem kontrolü tamamlandı.')});
@@ -64,11 +65,17 @@ function renderTelemetry(state) {
     status.textContent = connected ? '● CANLI VERİ' : '○ SDK BEKLENİYOR';
     status.className = connected ? 'good' : 'pending';
   }
+  const bridgeStatus = $('#telemetryBridgeStatus');
+  if (bridgeStatus) {
+    bridgeStatus.textContent = connected ? '● CANLI VERİ' : '○ BAĞLANTI BEKLENİYOR';
+    bridgeStatus.className = connected ? 'good' : 'pending';
+  }
   const put = (id, value) => { const el = $(id); if (el) el.textContent = value; };
   put('#telemetrySpeed', t?.truck?.speedKmh == null ? '--' : Math.round(t.truck.speedKmh));
   put('#telemetryRpm', t?.truck?.rpm == null ? '--' : Math.round(t.truck.rpm));
   put('#telemetryGear', t?.truck?.gear == null ? '--' : (t.truck.gear === 0 ? 'N' : t.truck.gear));
   put('#telemetryFuel', t?.truck?.fuelPercent == null ? '--' : Math.round(t.truck.fuelPercent));
+  put('#telemetryTruck', t?.truck?.truckName || t?.truck?.brandId || 'Scania bağlantısı bekleniyor');
   put('#telemetryHint', connected
     ? 'ETS2 telemetri paketi alınıyor. Kaynak: ' + (t.source || 'bilinmiyor')
     : 'Yerel bağlantı hazır. Gerçek oyun verisi için SCS SDK eklentisi henüz bağlanmadı.');
@@ -80,6 +87,13 @@ async function pollTelemetry() {
 window.torvex.onTelemetry(data => renderTelemetry({connected:true,lastTelemetry:data}));
 pollTelemetry();
 setInterval(pollTelemetry, 1000);
+
+$('#installTelemetryPlugin')?.addEventListener('click', async()=>{
+  const result = await window.torvex.installTelemetryPlugin();
+  toast(result.message);
+  await refreshDiagnostics();
+  await pollTelemetry();
+});
 
 // SpeedLock: hysteresis 50 km/h ON, below 45 km/h OFF.
 // Once engaged, a stale/missing telemetry feed does not unlock the interface.
