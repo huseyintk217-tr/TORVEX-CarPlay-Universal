@@ -35,6 +35,10 @@
       {
         "from": "build/telemetry-agent/torvex-telemetry-agent.exe",
         "to": "telemetry/torvex-telemetry-agent.exe"
+      },
+      {
+        "from": "vendor/ets2la-telemetry",
+        "to": "third-party/ets2la-telemetry-source"
       }
     ]
   }
